@@ -61,6 +61,37 @@ their email after creating a password. It is a project-wide setting, not a
 faculty/admin-only setting. With confirmation enabled, users must confirm before
 they can sign in; disabling it applies to every role.
 
+### Send a code instead of an email link
+
+The Deimos sign-up screen asks users to enter an email verification code and
+verifies it with Supabase Auth. Supabase's default email templates send links,
+so configure the templates to include the OTP token:
+
+1. In the Supabase Dashboard, open **Authentication → Email Templates**.
+2. In **Confirm signup**, replace the confirmation link with a code, for
+   example:
+
+   ```html
+   <h2>Confirm your Deimos account</h2>
+   <p>Enter this verification code in Deimos:</p>
+   <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px;">{{ .Token }}</p>
+   ```
+
+3. Also update **Magic Link** to use `{{ .Token }}`. Deimos uses this template
+   when email confirmation is disabled and it requests a code after account
+   creation:
+
+   ```html
+   <h2>Your Deimos verification code</h2>
+   <p>Enter this code in Deimos to continue:</p>
+   <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px;">{{ .Token }}</p>
+   ```
+
+The important change is using `{{ .Token }}` instead of a link containing
+`{{ .ConfirmationURL }}`. Supabase selects the template; the app cannot turn a
+link into a code from the browser. See [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+for the template variables and [email OTP setup](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp).
+
 ## Current backend behavior
 
 - Guests and signed-in users can read approved project records.
